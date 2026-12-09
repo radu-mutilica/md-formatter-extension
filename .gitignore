@@ -1,0 +1,10 @@
+node_modules
+dist/
+dist-e2e/
+*.zip
+/SHA256SUMS
+test-results/
+playwright-report/
+.DS_Store
+screenshots/
+release/

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" class="mdf-page">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>md-formatter settings</title>
+    <link rel="stylesheet" href="content.css" />
+    <link rel="stylesheet" href="pages.css" />
+    <script src="options.js" defer></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <h1>md-formatter</h1>
+      <p class="tagline">Settings are stored only in this browser.</p>
+      <a class="viewer-link" href="viewer.html">Open a file…</a>
+    </header>
+
+    <div class="layout">
+      <div class="sidebar">
+      <form id="settings" class="settings" autocomplete="off">
+        <fieldset>
+          <legend>Colour scheme</legend>
+          <div id="themes" class="themes"></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Text</legend>
+          <label class="row">
+            <span>Font</span>
+            <select name="font" id="font"></select>
+          </label>
+          <div class="row">
+            <span><label for="fontSize">Size</label> <output id="fontSize-value" for="fontSize"></output></span>
+            <input type="range" name="fontSize" id="fontSize" />
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Reading width</legend>
+          <div class="row">
+            <span><label for="measure">Column width</label> <output id="measure-value" for="measure"></output></span>
+            <input type="range" name="measure" id="measure" />
+          </div>
+          <p class="hint">Narrower columns keep lines readable on wide and ultrawide screens.</p>
+          <label class="check">
+            <input type="checkbox" name="fullWidth" id="fullWidth" />
+            <span>Use the full window width</span>
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Privacy</legend>
+          <label class="check">
+            <input type="checkbox" name="remoteImages" id="remoteImages" />
+            <span>Load images from the web</span>
+          </label>
+          <p class="hint">
+            Off by default. A remote image tells its server that you opened the file, and from
+            where. Images in the file itself (data: URLs) and next to local files always show.
+          </p>
+        </fieldset>
+      </form>
+
+      <div class="settings">
+        <fieldset>
+          <legend>Websites</legend>
+          <p class="hint">
+            md-formatter reads no website until you allow it here. Allow a site to render the
+            <code>.md</code> files it serves, for example <code>s3.example.com</code>.
+          </p>
+          <div class="site-add">
+            <label class="visually-hidden" for="site">Site to allow</label>
+            <input id="site" type="text" inputmode="url" placeholder="s3.example.com or a link to a file" />
+            <button type="button" id="site-grant">Allow</button>
+          </div>
+          <p id="site-error" class="error" role="alert" hidden></p>
+          <ul id="sites" class="sites" aria-label="Allowed sites"></ul>
+          <p id="sites-empty" class="hint">No sites allowed yet.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Local files</legend>
+          <p id="file-access" class="hint"></p>
+        </fieldset>
+
+      </div>
+      </div>
+
+      <section class="preview-wrap" aria-label="Preview">
+        <div id="preview" class="preview"></div>
+      </section>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,290 @@
+/* Extension pages (settings, viewer). The rendered preview reuses content.css. */
+:root.mdf-page {
+  color-scheme: light dark;
+  background: Canvas;
+  color: CanvasText;
+  font:
+    15px / 1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+
+/* Without this, an author display rule such as .paste { display: grid } beats [hidden]. */
+:root.mdf-page [hidden] {
+  display: none;
+}
+
+:root.mdf-page body {
+  margin: 0;
+  background: Canvas;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 2rem;
+  border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, transparent);
+}
+.page-header h1 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.page-header .tagline {
+  margin: 0 0 0 auto;
+  opacity: 0.75;
+}
+.viewer-link {
+  color: inherit;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(18rem, 26rem) 1fr;
+  gap: 2rem;
+  padding: 1.5rem 2rem 3rem;
+  align-items: start;
+}
+@media (max-width: 52rem) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.settings fieldset {
+  border: 1px solid color-mix(in srgb, CanvasText 15%, transparent);
+  border-radius: 8px;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem 1rem;
+}
+.settings legend {
+  font-weight: 600;
+  padding: 0 0.35rem;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.5rem;
+}
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.theme:has(input:checked) {
+  background: color-mix(in srgb, AccentColor 15%, transparent);
+}
+.theme input {
+  margin: 0;
+}
+.swatch {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 3px solid var(--mdf-heading);
+  background: linear-gradient(
+    135deg,
+    var(--mdf-bg) 50%,
+    var(--swatch-bg-2, var(--mdf-code-bg)) 50%
+  );
+  box-shadow: 0 0 0 1px color-mix(in srgb, CanvasText 25%, transparent);
+}
+
+.row {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+}
+.row output {
+  opacity: 0.75;
+  margin-left: 0.35rem;
+}
+.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0.5rem 0;
+}
+.hint {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.875em;
+  opacity: 0.75;
+}
+select,
+input[type="range"] {
+  width: 100%;
+}
+:focus-visible {
+  outline: 2px solid AccentColor;
+  outline-offset: 2px;
+}
+
+.preview {
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--mdf-bg);
+  color: var(--mdf-fg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, CanvasText 15%, transparent);
+}
+.preview .mdf-doc {
+  padding: 1.5rem 2rem 2rem;
+}
+
+.site-add {
+  display: flex;
+  gap: 0.5rem;
+}
+.site-add input {
+  flex: 1;
+  min-width: 0;
+}
+.sites {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+}
+.sites li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid color-mix(in srgb, CanvasText 10%, transparent);
+  overflow-wrap: anywhere;
+}
+.error {
+  /* Inherits the text colour, which is the applied theme's on the viewer and
+     the system's on the options page; the cue is not colour alone. */
+  margin: 0.35rem 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid currentColor;
+  font-weight: 600;
+}
+.error::before {
+  content: "\26A0\FE0E  ";
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+input[type="text"],
+button,
+select {
+  font: inherit;
+}
+
+/* Viewer */
+:root.mdf-viewer[data-mdf],
+:root.mdf-viewer[data-mdf] body {
+  background: var(--mdf-bg);
+  color: var(--mdf-fg);
+}
+.viewer-bar {
+  flex-wrap: wrap;
+}
+.viewer-bar h1 {
+  margin-right: auto;
+}
+.viewer-bar .button,
+.viewer-bar button {
+  font: inherit;
+  cursor: pointer;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.viewer-bar .button input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.viewer-bar .button:focus-within {
+  outline: 2px solid AccentColor;
+  outline-offset: 2px;
+}
+.settings-link {
+  color: inherit;
+}
+.paste {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 60rem;
+  margin: 1rem auto;
+  padding: 0 2rem;
+}
+.paste textarea {
+  font:
+    14px / 1.5 ui-monospace,
+    monospace;
+}
+.drop {
+  min-height: calc(100vh - 5rem);
+}
+.drop > .hint {
+  max-width: 36rem;
+  margin: 4rem auto;
+  padding: 3rem 2rem;
+  text-align: center;
+  border: 2px dashed color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 12px;
+}
+:root.dragging .drop > .hint {
+  border-color: AccentColor;
+}
+@media print {
+  .viewer-bar,
+  .paste {
+    display: none;
+  }
+}
+
+/* Toolbar popup */
+.mdf-popup main {
+  width: 20rem;
+  padding: 0.75rem 1rem 1rem;
+}
+.mdf-popup h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+.popup-actions,
+.popup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.popup-actions:empty {
+  display: none;
+}
+.popup-links {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+}
+.mdf-popup button {
+  cursor: pointer;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+}
+.mdf-popup button.primary {
+  border-color: #0969da;
+  background: #0969da;
+  color: #ffffff;
+}

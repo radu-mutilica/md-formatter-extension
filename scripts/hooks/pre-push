@@ -1,0 +1,10 @@
+#!/bin/sh
+# Refuse direct pushes to main (a local guard; use a branch ruleset on GitHub too).
+# Bypass deliberately with: ALLOW_MAIN_PUSH=1 git push ...
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "${ALLOW_MAIN_PUSH:-}" != "1" ]; then
+    echo "pre-push: direct pushes to main are blocked; open a pull request." >&2
+    exit 1
+  fi
+done
+exit 0

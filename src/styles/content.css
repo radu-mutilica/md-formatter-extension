@@ -1,0 +1,187 @@
+/*
+ * Rendered document styles. Every rule is scoped under :root[data-mdf], which
+ * is set only after the guard passes, so these rules are inert everywhere else.
+ * Colours, width, size and font come from custom properties set by settings.
+ */
+:root[data-mdf] {
+  --mdf-bg: #ffffff;
+  --mdf-fg: #1f2328;
+  --mdf-heading: #1f2328;
+  --mdf-link: #0969da;
+  --mdf-code-bg: #f6f8fa;
+  --mdf-code-inline: #1f2328;
+  --mdf-border: #d0d7de;
+  --mdf-accent: #0969da;
+  --mdf-measure: 80ch;
+  --mdf-font-size: 17px;
+  --mdf-font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mdf-font-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  background: var(--mdf-bg);
+  color: var(--mdf-fg);
+}
+
+:root[data-mdf] .mdf-doc {
+  color: var(--mdf-fg);
+}
+
+:root[data-mdf] body {
+  margin: 0;
+  background: var(--mdf-bg);
+}
+
+:root[data-mdf] .mdf-doc {
+  box-sizing: border-box;
+  max-width: var(--mdf-measure);
+  margin: 0 auto;
+  padding: 2.5rem clamp(1rem, 4vw, 3rem) 5rem;
+  font-family: var(--mdf-font-body);
+  font-size: var(--mdf-font-size);
+  line-height: 1.65;
+  overflow-wrap: break-word;
+}
+
+:root[data-mdf][data-mdf-full] .mdf-doc,
+:root[data-mdf] [data-mdf-full] .mdf-doc {
+  max-width: none;
+}
+
+:root[data-mdf] .mdf-doc :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--mdf-heading);
+  line-height: 1.25;
+  margin: 1.6em 0 0.6em;
+  font-weight: 650;
+}
+:root[data-mdf] .mdf-doc > :first-child {
+  margin-top: 0;
+}
+:root[data-mdf] .mdf-doc h1 {
+  font-size: 2em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--mdf-border);
+}
+:root[data-mdf] .mdf-doc h2 {
+  font-size: 1.5em;
+  padding-bottom: 0.3em;
+  border-bottom: 1px solid var(--mdf-border);
+}
+:root[data-mdf] .mdf-doc h3 {
+  font-size: 1.25em;
+}
+:root[data-mdf] .mdf-doc h4 {
+  font-size: 1em;
+}
+:root[data-mdf] .mdf-doc :is(h5, h6) {
+  font-size: 0.875em;
+}
+
+:root[data-mdf] .mdf-doc :is(p, ul, ol, blockquote, pre, .mdf-table) {
+  margin: 0 0 1em;
+}
+
+:root[data-mdf] .mdf-doc a {
+  color: var(--mdf-link);
+  text-underline-offset: 0.2em;
+}
+:root[data-mdf] .mdf-doc a:focus-visible {
+  outline: 2px solid var(--mdf-accent);
+  outline-offset: 2px;
+}
+
+:root[data-mdf] .mdf-doc :is(code, pre) {
+  font-family: var(--mdf-font-code);
+  font-size: 0.875em;
+}
+:root[data-mdf] .mdf-doc code {
+  color: var(--mdf-code-inline);
+  background: var(--mdf-code-bg);
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
+}
+:root[data-mdf] .mdf-doc pre {
+  background: var(--mdf-code-bg);
+  color: var(--mdf-fg);
+  padding: 1em;
+  border-radius: 6px;
+  overflow-x: auto;
+  line-height: 1.45;
+}
+:root[data-mdf] .mdf-doc pre code {
+  color: inherit;
+  background: none;
+  padding: 0;
+  font-size: 1em;
+}
+:root[data-mdf] .mdf-doc pre.mdf-raw-html {
+  white-space: pre-wrap;
+}
+
+:root[data-mdf] .mdf-doc blockquote {
+  margin-left: 0;
+  padding: 0 1em;
+  border-left: 0.25em solid var(--mdf-border);
+}
+
+:root[data-mdf] .mdf-doc :is(ul, ol) {
+  padding-left: 2em;
+}
+:root[data-mdf] .mdf-doc li + li {
+  margin-top: 0.25em;
+}
+:root[data-mdf] .mdf-doc li.task-list-item {
+  list-style: none;
+}
+:root[data-mdf] .mdf-doc li.task-list-item > input {
+  margin: 0 0.4em 0 -1.4em;
+  vertical-align: middle;
+  accent-color: var(--mdf-accent);
+}
+
+:root[data-mdf] .mdf-doc .mdf-table {
+  overflow-x: auto;
+}
+:root[data-mdf] .mdf-doc table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-mdf] .mdf-doc :is(th, td) {
+  border: 1px solid var(--mdf-border);
+  padding: 0.4em 0.8em;
+}
+:root[data-mdf] .mdf-doc th {
+  background: var(--mdf-code-bg);
+  font-weight: 600;
+}
+:root[data-mdf] .mdf-doc .mdf-align-left {
+  text-align: left;
+}
+:root[data-mdf] .mdf-doc .mdf-align-center {
+  text-align: center;
+}
+:root[data-mdf] .mdf-doc .mdf-align-right {
+  text-align: right;
+}
+
+:root[data-mdf] .mdf-doc hr {
+  border: 0;
+  border-top: 1px solid var(--mdf-border);
+  margin: 2em 0;
+}
+
+:root[data-mdf] .mdf-doc img {
+  max-width: 100%;
+  height: auto;
+}
+:root[data-mdf] .mdf-doc .mdf-img-blocked {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border: 1px dashed var(--mdf-border);
+  border-radius: 4px;
+  font-size: 0.875em;
+}
+
+@media print {
+  :root[data-mdf] .mdf-doc {
+    max-width: none;
+    padding: 0;
+  }
+}

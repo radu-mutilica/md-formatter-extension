@@ -1,0 +1,29 @@
+{
+  "name": "md-formatter",
+  "version": "0.2.1",
+  "private": true,
+  "description": "Minimal, private-by-design Markdown renderer for Chrome and Brave (MV3)",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:e2e": "node scripts/build.mjs --e2e",
+    "lint": "biome ci .",
+    "format": "biome format --write .",
+    "test": "node --test 'test/unit/**/*.test.js'",
+    "test:e2e": "npm run build:e2e && playwright test",
+    "check": "node scripts/check-manifest.mjs && node scripts/check-dist.mjs && node scripts/check-fonts.mjs",
+    "package": "npm run build && node scripts/package.mjs"
+  },
+  "dependencies": {
+    "marked": "18.4.1"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "esbuild": "0.28.2"
+  }
+}

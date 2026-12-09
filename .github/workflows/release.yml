@@ -1,0 +1,94 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build, test and package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # for the ancestry check below
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          # No dependency cache in the release job (cache-poisoning hardening).
+          package-manager-cache: false
+
+      - name: Tagged commit is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Tag matches package.json and manifest.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          pkg=$(node -p "require('./package.json').version")
+          man=$(node -p "require('./manifest.json').version")
+          echo "tag=$TAG package=$pkg manifest=$man"
+          test "$TAG" = "v$pkg" && test "$pkg" = "$man"
+
+      - name: Release notes from CHANGELOG.md
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p notes
+          node scripts/release-notes.mjs "$TAG" notes/RELEASE_NOTES.md
+
+      - run: npm ci --ignore-scripts
+      - run: npm audit --audit-level=moderate
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e # builds dist-e2e/; dist/ is packaged as built above
+
+      - name: Package (deterministic zip + SHA256SUMS)
+        run: node scripts/package.mjs release
+
+      - name: Smoke-test the zip as a user would load it
+        run: |
+          python3 -m zipfile -e release/md-formatter-*.zip unpacked
+          MDF_RELEASE_DIR=unpacked npx playwright test test/e2e/release-smoke.spec.js
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            release/
+            notes/
+          if-no-files-found: error
+          retention-days: 7
+
+  # Only this job can write, and it runs no project code.
+  # Downloads are verified with SHA256SUMS (no build-provenance attestation).
+  publish:
+    name: publish GitHub Release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create the GitHub Release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: .
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: >-
+          gh release create "$TAG" release/*.zip release/SHA256SUMS
+          --repo "$GITHUB_REPOSITORY" --verify-tag --notes-file notes/RELEASE_NOTES.md --title "md-formatter $TAG"

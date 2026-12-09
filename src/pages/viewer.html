@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" class="mdf-page mdf-viewer">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>md-formatter viewer</title>
+    <link rel="stylesheet" href="content.css" />
+    <link rel="stylesheet" href="pages.css" />
+    <script src="viewer.js" defer></script>
+  </head>
+  <body>
+    <header class="page-header viewer-bar">
+      <h1>md-formatter</h1>
+      <label class="button">
+        Open file…
+        <input id="file" type="file" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" />
+      </label>
+      <button type="button" id="paste-toggle" aria-expanded="false" aria-controls="paste-area">
+        Paste text
+      </button>
+      <a href="options.html" class="settings-link">Settings</a>
+    </header>
+
+    <section id="paste-area" class="paste" hidden>
+      <label for="paste">Markdown</label>
+      <textarea id="paste" rows="10" spellcheck="false"></textarea>
+      <button type="button" id="paste-render">Render</button>
+    </section>
+
+    <div id="drop" class="drop">
+      <p id="error" class="error" role="alert" hidden></p>
+      <p id="empty" class="hint">
+        Drop a Markdown file here, open one, or paste text. The file is read in this tab and goes
+        nowhere else. Use this for files your browser downloads instead of showing.
+      </p>
+      <main id="doc" class="mdf-doc" hidden></main>
+    </div>
+  </body>
+</html>
