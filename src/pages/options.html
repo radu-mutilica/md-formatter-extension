@@ -79,6 +79,23 @@
         </fieldset>
 
         <fieldset>
+          <legend>File types</legend>
+          <p class="hint">
+            <code>.md</code>, <code>.markdown</code>, <code>.mdown</code> and <code>.mkd</code>
+            always render. Add more, such as <code>txt</code>, and every plain-text file with
+            that ending is shown as Markdown. Take one off the list to get the plain text back.
+          </p>
+          <div class="site-add">
+            <label class="visually-hidden" for="ext">File type to add</label>
+            <input id="ext" type="text" placeholder="txt" maxlength="11" autocapitalize="off" spellcheck="false" />
+            <button type="button" id="ext-add">Add</button>
+          </div>
+          <p id="ext-error" class="error" role="alert" hidden></p>
+          <ul id="exts" class="sites" aria-label="Added file types"></ul>
+          <p id="exts-empty" class="hint">No extra file types.</p>
+        </fieldset>
+
+        <fieldset>
           <legend>Local files</legend>
           <p id="file-access" class="hint"></p>
         </fieldset>

@@ -1,6 +1,6 @@
 import { applySettings } from './core/apply.js';
 import { ensureFonts } from './core/fonts.js';
-import { isMarkdownDocument } from './core/guard.js';
+import { hasMarkdownSuffix, isRawTextDocument } from './core/guard.js';
 import { parse } from './core/parse.js';
 import { render } from './core/render.js';
 import { loadSettings, onSettingsChanged } from './core/settings.js';
@@ -42,7 +42,10 @@ async function run() {
   // Top frame only, and only once per document. The claim is taken before the
   // first await, so two injections running at once cannot both render.
   if (window.top !== window || root.hasAttribute('data-mdf') || root.hasAttribute(CLAIM)) return;
-  if (!isMarkdownDocument(document, location)) return;
+  // Only the shape of the page is checked before the claim; whether its name
+  // is one to render depends on the settings, read below. The claim lasts one
+  // storage read on a plain-text page, which is a document with no page script.
+  if (!isRawTextDocument(document)) return;
   root.setAttribute(CLAIM, '');
 
   const source = document.body.firstElementChild.textContent;
@@ -67,6 +70,7 @@ async function run() {
   try {
     const loaded = await loadSettings();
     settings ??= loaded;
+    if (!hasMarkdownSuffix(location.pathname, settings.extraExtensions)) return;
     const fragment = renderInto(document, source, settings);
     if (!fragment) return;
 

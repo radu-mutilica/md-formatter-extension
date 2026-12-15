@@ -73,7 +73,9 @@ test('a tab that is not a Markdown file only shows the links', async ({
   const url = `${server.origin}/notes.txt`;
   await page.goto(url);
   const popup = await openPopup(context, extensionId, await tabId(worker, url));
-  await expect(popup.locator('#message')).toHaveText('Open a Markdown file (.md) to render it.');
+  await expect(popup.locator('#message')).toHaveText(
+    'Open a Markdown file (.md) to render it. More file types can be added in Settings.',
+  );
   await expect(popup.getByRole('button', { name: 'Settings' })).toBeVisible();
   await expect(popup.getByRole('button', { name: 'Open a file…' })).toBeVisible();
 });

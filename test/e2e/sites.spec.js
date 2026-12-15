@@ -12,7 +12,7 @@ test('settings page lists granted sites and validates input', async ({ context, 
   await page.locator('#site-grant').click();
   await expect(page.locator('#site-error')).toBeVisible();
 
-  await expect(page.locator('#file-access')).toContainText('Local .md files open rendered.');
+  await expect(page.locator('#file-access')).toContainText('Local Markdown files open rendered.');
 });
 
 test('following a link sends no Referer (presigned URLs stay private)', async ({

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { isMarkdownDocument } from '../../src/core/guard.js';
+import { hasMarkdownSuffix, isMarkdownDocument } from '../../src/core/guard.js';
 
 /** A minimal stand-in for the browser's plain-text document wrapper. */
 function textDoc(contentType, children = ['PRE']) {
@@ -29,4 +29,15 @@ test('rejects other paths, HTML documents and non-wrapper bodies', () => {
   assert.equal(isMarkdownDocument(textDoc('text/plain', ['PRE', 'DIV']), loc), false);
   assert.equal(isMarkdownDocument(textDoc('text/plain', ['DIV']), loc), false);
   assert.equal(isMarkdownDocument(textDoc('text/plain', []), loc), false);
+});
+
+test('an added extension is accepted in any case, and only that one', () => {
+  const doc = textDoc('text/plain');
+  assert.equal(isMarkdownDocument(doc, { pathname: '/notes.txt' }, ['.txt']), true);
+  assert.equal(isMarkdownDocument(doc, { pathname: '/NOTES.TXT' }, ['.txt']), true);
+  assert.equal(isMarkdownDocument(doc, { pathname: '/notes.log' }, ['.txt']), false);
+  assert.equal(isMarkdownDocument(doc, { pathname: '/notes.txt/' }, ['.txt']), false);
+  assert.equal(isMarkdownDocument(textDoc('text/html'), { pathname: '/a.txt' }, ['.txt']), false);
+  assert.equal(hasMarkdownSuffix('/a.md'), true);
+  assert.equal(hasMarkdownSuffix('/a.txt'), false);
 });

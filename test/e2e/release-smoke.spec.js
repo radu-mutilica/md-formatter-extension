@@ -38,9 +38,9 @@ test('the release zip loads unpacked and renders a local file', async () => {
     if (!worker) worker = await context.waitForEvent('serviceworker');
     const id = new URL(worker.url()).host;
 
-    // A fresh install has access to local .md files only: no website.
+    // A fresh install has access to local files only: no website.
     const granted = await worker.evaluate(async () => (await chrome.permissions.getAll()).origins);
-    expect(granted.sort()).toEqual(['file:///*.markdown', 'file:///*.md']);
+    expect(granted.sort()).toEqual(['file:///*']);
 
     const page = await context.newPage();
     const errors = [];
@@ -53,7 +53,9 @@ test('the release zip loads unpacked and renders a local file', async () => {
     await page.goto(`chrome-extension://${id}/viewer.html`);
     await expect(page.locator('#empty')).toBeVisible();
     await page.goto(`chrome-extension://${id}/popup.html`);
-    await expect(page.locator('#message')).toHaveText('Open a Markdown file (.md) to render it.');
+    await expect(page.locator('#message')).toHaveText(
+      'Open a Markdown file (.md) to render it. More file types can be added in Settings.',
+    );
     expect(errors).toEqual([]);
   } finally {
     await context.close();
