@@ -2,7 +2,10 @@
 // granted from the options page. Registrations are rebuilt from the granted
 // permissions, which are the single source of truth.
 
+import { loadSettings } from './settings.js';
+
 const SCRIPT_ID = 'md-formatter-sites';
+const FILE_SCRIPT_ID = 'md-formatter-files';
 const LABEL = '[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?';
 const HOST = new RegExp(`^${LABEL}(?:\\.${LABEL})*$`);
 // Bare input: a host, optionally with a port and a path. "javascript:1" fits
@@ -47,6 +50,16 @@ export function originPattern(input) {
   return `${scheme}://${host}/*`;
 }
 
+/**
+ * Local-file match patterns for the extensions the user added. The manifest's
+ * own script covers .md and .markdown; match paths are case-sensitive, so both
+ * cases are listed.
+ * @param {readonly string[]} extra such as [".txt"]
+ */
+export function fileMatches(extra) {
+  return [...new Set(extra.flatMap((e) => [e, e.toUpperCase()]))].map((e) => `file:///*${e}`);
+}
+
 /** Granted http(s) origins, sorted. */
 export async function grantedOrigins() {
   const { origins = [] } = await chrome.permissions.getAll();
@@ -65,15 +78,19 @@ export function syncRegistrations() {
 }
 
 async function sync() {
-  const matches = await grantedOrigins();
-  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [SCRIPT_ID] });
+  await syncScript(SCRIPT_ID, await grantedOrigins());
+  await syncScript(FILE_SCRIPT_ID, fileMatches((await loadSettings()).extraExtensions));
+}
+
+async function syncScript(id, matches) {
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] });
 
   if (matches.length === 0) {
-    if (existing.length > 0) await chrome.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] });
+    if (existing.length > 0) await chrome.scripting.unregisterContentScripts({ ids: [id] });
     return;
   }
   const script = {
-    id: SCRIPT_ID,
+    id,
     matches,
     js: ['content.js'],
     runAt: 'document_idle',
@@ -82,7 +99,7 @@ async function sync() {
   // Versions before 0.2.1 registered content.css too, and an update keeps
   // properties it is not given, so replace such a registration once.
   if (existing[0]?.css?.length) {
-    await chrome.scripting.unregisterContentScripts({ ids: [SCRIPT_ID] });
+    await chrome.scripting.unregisterContentScripts({ ids: [id] });
     existing.length = 0;
   }
   // Update in place, so there is never a moment with no script registered.

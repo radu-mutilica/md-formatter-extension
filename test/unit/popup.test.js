@@ -60,6 +60,15 @@ test('hint conditions cover every Markdown suffix, both cases, http(s) only', ()
   }
 });
 
+test('added extensions extend the popup target and the icon hint', () => {
+  assert.equal(classifyTab('https://example.com/notes.txt').kind, 'other');
+  assert.equal(classifyTab('https://example.com/notes.txt', ['.txt']).kind, 'web');
+  assert.equal(classifyTab('file:///home/u/NOTES.TXT', ['.txt']).kind, 'file');
+  const suffixes = hintConditions(['.txt']).map((c) => c.pageUrl.pathSuffix);
+  assert.equal(suffixes.length, 10);
+  assert.ok(suffixes.includes('.txt') && suffixes.includes('.TXT'));
+});
+
 test('removeMessage checks again, because Chrome reports success either way', () => {
   assert.match(removeMessage('a.example.com', true), /wider rule.*Settings/);
   assert.match(removeMessage('a.example.com', false), /removed/);

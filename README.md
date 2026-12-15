@@ -18,7 +18,7 @@ Permissions in `manifest.json`, and why:
 | optional `https://*/*` and `http://*/*` | Never granted at install. The browser asks per site, when you press Allow in the toolbar popup or on the settings page. |
 | web-accessible `fonts/*.woff2` | Lets the page you read load the bundled fonts. It uses `use_dynamic_url`, so other web pages cannot probe for the extension. |
 
-Local `.md` files are covered by a fixed content script for `file:///*.md` and `file:///*.markdown`. It needs the "Allow access to file URLs" switch in the browser. On allowed websites, links ending in `.md`, `.markdown`, `.mdown` or `.mkd` are rendered.
+Local `.md` files are covered by a fixed content script for `file:///*.md` and `file:///*.markdown`. Other endings you add in the settings (for example `txt`) are registered the same way when you add them. It needs the "Allow access to file URLs" switch in the browser. On allowed websites, links ending in `.md`, `.markdown`, `.mdown` or `.mkd` are rendered.
 
 Not requested: `host_permissions`, `tabs`, `webRequest`, `webNavigation`, `downloads`, `externally_connectable`, `storage.sync`.
 
@@ -59,7 +59,7 @@ More detail, including updating: [docs/SIDELOADING.md](docs/SIDELOADING.md).
 
 ## Use
 
-- Local files: open a `.md` or `.markdown` file in a tab with a `file://` address.
+- Local files: open a `.md` or `.markdown` file in a tab with a `file://` address. For `.txt` or other endings, add them under File types in the settings first.
 - Allowed sites: open a link to a `.md` file on a site you allowed. Presigned S3 links with a query string work.
 - Viewer: for files the browser downloads instead of showing, open the settings page and choose "Open a file". Then open, drop or paste Markdown. The file is read in the tab and goes nowhere else.
 - Toolbar popup: allow the current site, render the current tab once, remove a site, or open the settings or the viewer.

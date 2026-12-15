@@ -7,6 +7,8 @@ import {
   FONTS,
   LIMITS,
   loadSettings,
+  MAX_EXTENSIONS,
+  normalizeExtension,
   normalizeSettings,
   onSettingsChanged,
   saveSettings,
@@ -87,6 +89,7 @@ function showSettings(settings) {
   form.elements.measure.value = settings.measure;
   form.elements.fullWidth.checked = settings.fullWidth;
   form.elements.remoteImages.checked = settings.remoteImages;
+  showExtensions(settings.extraExtensions);
   showDerived(settings);
 }
 
@@ -110,6 +113,8 @@ function readForm() {
     measure: Number(e.measure.value),
     fullWidth: e.fullWidth.checked,
     remoteImages: e.remoteImages.checked,
+    // Not a form field: the list below has its own buttons, and saving the form must keep it.
+    extraExtensions: current.extraExtensions,
   };
 }
 
@@ -167,11 +172,72 @@ function setUpSites() {
   showSites();
 }
 
+function showExtensions(list) {
+  document.getElementById('exts').replaceChildren(
+    ...list.map((ext) => {
+      const name = document.createElement('span');
+      name.textContent = ext;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Remove';
+      remove.setAttribute('aria-label', `Remove ${ext}`);
+      remove.addEventListener('click', () =>
+        saveExtensions(current.extraExtensions.filter((e) => e !== ext)),
+      );
+      const item = document.createElement('li');
+      item.append(name, remove);
+      return item;
+    }),
+  );
+  document.getElementById('exts-empty').hidden = list.length > 0;
+}
+
+function saveExtensions(list) {
+  const error = document.getElementById('ext-error');
+  return saveSettings({ extraExtensions: list })
+    .then((saved) => {
+      current = saved;
+      showExtensions(saved.extraExtensions);
+    })
+    .catch((reason) => {
+      error.textContent = `Could not save: ${reason?.message ?? reason}`;
+      error.hidden = false;
+    });
+}
+
+function setUpExtensions() {
+  const input = document.getElementById('ext');
+  const error = document.getElementById('ext-error');
+  const add = async () => {
+    const ext = normalizeExtension(input.value);
+    const list = current.extraExtensions;
+    error.hidden = true;
+    if (ext === null) {
+      error.textContent =
+        'Enter an ending of 1 to 10 letters or digits, such as txt. The Markdown endings are always on.';
+      error.hidden = false;
+    } else if (!list.includes(ext) && list.length >= MAX_EXTENSIONS) {
+      error.textContent = `At most ${MAX_EXTENSIONS} file types.`;
+      error.hidden = false;
+    } else {
+      if (!list.includes(ext)) await saveExtensions([...list, ext]);
+      if (error.hidden) input.value = '';
+    }
+  };
+  document.getElementById('ext-add').addEventListener('click', add);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      add();
+    }
+  });
+}
+
 async function showFileAccess() {
   const allowed = await chrome.extension.isAllowedFileSchemeAccess();
   document.getElementById('file-access').textContent = allowed
-    ? 'Local .md files open rendered.'
-    : 'To render local .md files, open the extensions page, choose Details for md-formatter, and turn on “Allow access to file URLs”.';
+    ? 'Local Markdown files open rendered.'
+    : 'To render local Markdown files, open the extensions page, choose Details for md-formatter, and turn on “Allow access to file URLs”.';
 }
 
 async function main() {
@@ -183,6 +249,7 @@ async function main() {
   document.documentElement.setAttribute('data-mdf', '');
 
   setUpSites();
+  setUpExtensions();
   showFileAccess();
 
   // Apply the form as it is now and save it. Echoes of our own saves are not

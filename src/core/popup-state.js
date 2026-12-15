@@ -1,21 +1,22 @@
 // What the toolbar popup offers for a tab, decided from facts the popup has
 // gathered. Pure, so it is unit-tested without a browser.
-import { MARKDOWN_PATH } from './guard.js';
+import { hasMarkdownSuffix } from './guard.js';
 import { originPattern } from './sites.js';
 
 /**
  * @param {string | undefined} url the tab's URL (undefined if not readable)
+ * @param {readonly string[]} [extra] extensions the user added, such as ".txt"
  * @returns {{ kind: 'web', host: string, pattern: string | null } | { kind: 'file' } | { kind: 'other' }}
  *   pattern is null for addresses that cannot be allowed (IPv6, a trailing dot)
  */
-export function classifyTab(url) {
+export function classifyTab(url, extra = []) {
   let parsed;
   try {
     parsed = new URL(url ?? '');
   } catch {
     return { kind: 'other' };
   }
-  if (!MARKDOWN_PATH.test(parsed.pathname)) return { kind: 'other' };
+  if (!hasMarkdownSuffix(parsed.pathname, extra)) return { kind: 'other' };
   if (parsed.protocol === 'file:') return { kind: 'file' };
   if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return { kind: 'other' };
   const pattern = originPattern(`${parsed.protocol}//${parsed.host}/`);

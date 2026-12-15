@@ -3,6 +3,7 @@
 // until the tab navigates. Nothing is read from a tab without that click.
 import { forgetPendingReload, rememberPendingReload } from './core/pending.js';
 import { classifyTab, removeMessage, webState } from './core/popup-state.js';
+import { loadSettings } from './core/settings.js';
 
 const message = document.getElementById('message');
 const actions = document.getElementById('actions');
@@ -155,11 +156,11 @@ async function showFile(tabId) {
   }
   const page = await inspect(tabId);
   if (page?.raw && !page.rendered) {
-    // The automatic script covers *.md and *.markdown only, in lower case.
+    // The automatic scripts cover the file types in the settings, not every spelling.
     say('This file was not rendered automatically.');
     renderButton(tabId, 'Render', true);
   } else {
-    say('Local .md and .markdown files render automatically.');
+    say('Local Markdown files render automatically.');
   }
 }
 
@@ -179,11 +180,12 @@ async function main() {
   const tab = fromQuery
     ? await chrome.tabs.get(fromQuery)
     : (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
-  const target = classifyTab(tab?.url);
+  const { extraExtensions } = await loadSettings();
+  const target = classifyTab(tab?.url, extraExtensions);
 
   if (target.kind === 'web') await showWeb(tab.id, target);
   else if (target.kind === 'file') await showFile(tab.id);
-  else say('Open a Markdown file (.md) to render it.');
+  else say('Open a Markdown file (.md) to render it. More file types can be added in Settings.');
 }
 
 main().catch((error) => {

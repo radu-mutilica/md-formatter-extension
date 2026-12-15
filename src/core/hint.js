@@ -10,8 +10,8 @@ export const ARROW = 'M91 46 H103 V72 H110 L97 88 L84 72 H91 Z';
 const HIGHLIGHT = '#1f6feb';
 
 /** PageStateMatcher options for http(s) URLs that look like Markdown files. */
-export function hintConditions() {
-  const suffixes = MARKDOWN_SUFFIXES.flatMap((s) => [s, s.toUpperCase()]);
+export function hintConditions(extra = []) {
+  const suffixes = [...MARKDOWN_SUFFIXES, ...extra].flatMap((s) => [s, s.toUpperCase()]);
   return suffixes.map((pathSuffix) => ({ pageUrl: { schemes: ['http', 'https'], pathSuffix } }));
 }
 
@@ -30,10 +30,10 @@ export function drawHighlightedIcon(size) {
   return g.getImageData(0, 0, size, size);
 }
 
-/** Replaces the icon-hint rule. Rules persist, so this runs on install and update. */
-export function installIconHint(api = chrome.declarativeContent) {
+/** Replaces the icon-hint rule. Rules persist, so this runs on install, update and when the extensions change. */
+export function installIconHint(api = chrome.declarativeContent, extra = []) {
   const rule = {
-    conditions: hintConditions().map((c) => new api.PageStateMatcher(c)),
+    conditions: hintConditions(extra).map((c) => new api.PageStateMatcher(c)),
     actions: [
       new api.SetIcon({ imageData: { 16: drawHighlightedIcon(16), 32: drawHighlightedIcon(32) } }),
     ],
@@ -51,8 +51,8 @@ export function installIconHint(api = chrome.declarativeContent) {
 }
 
 /** Reinstalls the rule if it is missing (rules should persist; this is a backstop). */
-export function ensureIconHint(api = chrome.declarativeContent) {
+export function ensureIconHint(api = chrome.declarativeContent, extra = []) {
   return new Promise((resolve) => api.onPageChanged.getRules(undefined, resolve)).then((rules) =>
-    rules?.length ? undefined : installIconHint(api),
+    rules?.length ? undefined : installIconHint(api, extra),
   );
 }

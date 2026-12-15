@@ -2,6 +2,17 @@
 
 All notable changes are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [Semantic Versioning](https://semver.org/).
 
+## 0.3.0 - 2026-12-15
+
+### Added
+
+- File types. Under **File types** in the settings you can add endings such as `txt`, and every plain-text file with that ending is rendered as Markdown, on local files and on allowed sites. Removing a type brings back the plain text. The toolbar icon turns blue on those addresses too.
+- The `.md`, `.markdown`, `.mdown` and `.mkd` endings are always on, as before.
+
+### Changed
+
+- No new permissions. Local files with an added ending are registered by the extension at run time, so they still need "Allow access to file URLs".
+
 ## 0.2.1 - 2026-12-09
 
 ### Fixed
