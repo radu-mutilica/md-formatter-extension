@@ -65,7 +65,7 @@ test('guard: text/plain .md renders; HTML at .md and plain .txt are left alone',
   await expect.poll(() => isRendered(page)).toBe(true);
 });
 
-test('static file:///*.md content script runs (command-line loaded extension)', async ({
+test('static file:///* content script runs (command-line loaded extension)', async ({
   context,
 }) => {
   const page = await context.newPage();

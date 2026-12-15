@@ -56,9 +56,9 @@ test('check-manifest rejects any widening of the manifest', async () => {
     host_permissions: { ...base, host_permissions: ['<all_urls>'] },
     optional_permissions: { ...base, optional_permissions: ['tabs'] },
     'extra permission': { ...base, permissions: [...base.permissions, 'tabs'] },
-    'broad file match': {
+    'broad web match': {
       ...base,
-      content_scripts: [{ ...base.content_scripts[0], matches: ['file:///*'] }],
+      content_scripts: [{ ...base.content_scripts[0], matches: ['file:///*', '<all_urls>'] }],
     },
     'main world': { ...base, content_scripts: [{ ...base.content_scripts[0], world: 'MAIN' }] },
     'csp relaxed': {

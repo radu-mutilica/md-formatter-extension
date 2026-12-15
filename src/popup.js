@@ -156,7 +156,8 @@ async function showFile(tabId) {
   }
   const page = await inspect(tabId);
   if (page?.raw && !page.rendered) {
-    // The automatic scripts cover the file types in the settings, not every spelling.
+    // The content script already acted on every file type it is set to render, so a raw
+    // page left here has a type that is not on the list.
     say('This file was not rendered automatically.');
     renderButton(tabId, 'Render', true);
   } else {

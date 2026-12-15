@@ -38,7 +38,9 @@ const EXPECTED = {
   },
   content_scripts: [
     {
-      matches: ['file:///*.md', 'file:///*.markdown'],
+      // Every local file: the script decides by file name (and the settings) whether
+      // to act, and does nothing for a page that is not a plain-text document.
+      matches: ['file:///*'],
       js: ['content.js'],
       run_at: 'document_idle',
     },

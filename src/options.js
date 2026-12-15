@@ -113,8 +113,6 @@ function readForm() {
     measure: Number(e.measure.value),
     fullWidth: e.fullWidth.checked,
     remoteImages: e.remoteImages.checked,
-    // Not a form field: the list below has its own buttons, and saving the form must keep it.
-    extraExtensions: current.extraExtensions,
   };
 }
 
@@ -182,7 +180,7 @@ function showExtensions(list) {
       remove.textContent = 'Remove';
       remove.setAttribute('aria-label', `Remove ${ext}`);
       remove.addEventListener('click', () =>
-        saveExtensions(current.extraExtensions.filter((e) => e !== ext)),
+        saveExtensions((current?.extraExtensions ?? []).filter((e) => e !== ext)),
       );
       const item = document.createElement('li');
       item.append(name, remove);
@@ -209,6 +207,7 @@ function setUpExtensions() {
   const input = document.getElementById('ext');
   const error = document.getElementById('ext-error');
   const add = async () => {
+    if (!current) return; // the settings are still loading
     const ext = normalizeExtension(input.value);
     const list = current.extraExtensions;
     error.hidden = true;
@@ -263,13 +262,16 @@ async function main() {
     else ownWrites.delete(key);
   };
   form.addEventListener('input', () => {
-    current = normalizeSettings(readForm());
+    // The list has its own buttons and is never written from the form, so a form
+    // save cannot bring back a list that another tab has since changed.
+    current = normalizeSettings({ ...readForm(), extraExtensions: current.extraExtensions });
     showDerived(current);
     const key = JSON.stringify(current);
     if (key === stored) return;
     stored = key;
     ownWrites.set(key, (ownWrites.get(key) ?? 0) + 1);
-    saveSettings(current).catch((error) => {
+    const { extraExtensions: _kept, ...fromForm } = current;
+    saveSettings(fromForm).catch((error) => {
       forget(key);
       console.warn('md-formatter: could not save', error);
     });

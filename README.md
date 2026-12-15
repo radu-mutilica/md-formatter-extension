@@ -18,7 +18,7 @@ Permissions in `manifest.json`, and why:
 | optional `https://*/*` and `http://*/*` | Never granted at install. The browser asks per site, when you press Allow in the toolbar popup or on the settings page. |
 | web-accessible `fonts/*.woff2` | Lets the page you read load the bundled fonts. It uses `use_dynamic_url`, so other web pages cannot probe for the extension. |
 
-Local `.md` files are covered by a fixed content script for `file:///*.md` and `file:///*.markdown`. Other endings you add in the settings (for example `txt`) are registered the same way when you add them. It needs the "Allow access to file URLs" switch in the browser. On allowed websites, links ending in `.md`, `.markdown`, `.mdown` or `.mkd` are rendered.
+Local files are covered by a fixed content script for `file:///*`. It does nothing unless the page is a plain-text file whose name ends in `.md`, `.markdown`, `.mdown`, `.mkd` or an ending you added in the settings (for example `txt`). It needs the "Allow access to file URLs" switch in the browser. On allowed websites, links ending in `.md`, `.markdown`, `.mdown` or `.mkd` are rendered.
 
 Not requested: `host_permissions`, `tabs`, `webRequest`, `webNavigation`, `downloads`, `externally_connectable`, `storage.sync`.
 

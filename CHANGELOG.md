@@ -11,7 +11,7 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ### Changed
 
-- No new permissions. Local files with an added ending are registered by the extension at run time, so they still need "Allow access to file URLs".
+- No new permissions. The local-file script now matches every local file and acts only on plain-text pages whose name is on the list, so `.mdown` and `.mkd` files open rendered too. Local files still need "Allow access to file URLs".
 
 ## 0.2.1 - 2026-12-09
 

@@ -43,8 +43,8 @@ async function run() {
   // first await, so two injections running at once cannot both render.
   if (window.top !== window || root.hasAttribute('data-mdf') || root.hasAttribute(CLAIM)) return;
   // Only the shape of the page is checked before the claim; whether its name
-  // is one to render depends on the settings, read below. A plain-text page
-  // runs no page script, so nothing can see the claim come and go.
+  // is one to render depends on the settings, read below. The claim lasts one
+  // storage read on a plain-text page, which is a document with no page script.
   if (!isRawTextDocument(document)) return;
   root.setAttribute(CLAIM, '');
 
