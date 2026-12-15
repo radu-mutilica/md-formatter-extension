@@ -53,7 +53,9 @@ test('the release zip loads unpacked and renders a local file', async () => {
     await page.goto(`chrome-extension://${id}/viewer.html`);
     await expect(page.locator('#empty')).toBeVisible();
     await page.goto(`chrome-extension://${id}/popup.html`);
-    await expect(page.locator('#message')).toHaveText('Open a Markdown file (.md) to render it.');
+    await expect(page.locator('#message')).toHaveText(
+      'Open a Markdown file (.md) to render it. More file types can be added in Settings.',
+    );
     expect(errors).toEqual([]);
   } finally {
     await context.close();
