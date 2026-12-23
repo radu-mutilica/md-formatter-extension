@@ -22,8 +22,8 @@
     "marked": "18.4.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@playwright/test": "1.65.2",
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
     "esbuild": "0.28.2"
   }
 }
